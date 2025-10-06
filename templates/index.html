@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频编辑器</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 视频编辑器</h1>
+
+        <!-- 1. 上传视频 -->
+        <section class="upload-section">
+            <h2>上传视频</h2>
+            <input type="file" id="videoUpload" accept="video/*">
+            <button onclick="uploadVideo()">上传</button>
+            <p id="uploadStatus"></p>
+        </section>
+
+        <!-- 2. 视频预览和帧提取 -->
+        <section class="preview-section">
+            <h2>视频预览</h2>
+            <div id="videoPreviewArea" style="display: none;">
+                <video id="originalVideo" controls width="100%">
+                    <source id="videoSource" src="" type="video/mp4">
+                    您的浏览器不支持视频播放
+                </video>
+                
+                <div class="preview-controls">
+                    <h3>拖动预览帧</h3>
+                    <div class="slider-container">
+                        <input type="range" id="frameSlider" min="0" max="100" value="0" step="0.1" class="slider">
+                        <span id="currentTime">0.0s</span>
+                    </div>
+                    <button onclick="getCurrentFrame()">获取当前帧</button>
+                </div>
+                
+                <div id="framePreview">
+                    <h4>帧预览</h4>
+                    <img id="previewImage" src="" alt="帧预览" style="max-width: 100%; display: none;">
+                    <p id="frameInfo"></p>
+                </div>
+            </div>
+            <div id="noVideoMessage">
+                <p>请先上传视频</p>
+            </div>
+        </section>
+
+        <!-- 3. 添加字幕 -->
+        <section class="subtitle-section">
+            <h2>添加字幕</h2>
+            <div class="subtitle-controls">
+                <div class="input-group">
+                    <label for="subtitleText">字幕文本：</label>
+                    <input type="text" id="subtitleText" placeholder="输入字幕文本">
+                </div>
+                
+                <div class="input-group">
+                    <label for="fontSizeSlider">字体大小：</label>
+                    <div class="slider-with-value">
+                        <input type="range" id="fontSizeSlider" min="12" max="72" value="24" class="slider">
+                        <span id="fontSizeValue">24px</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="subStartTime">开始时间：</label>
+                    <input type="number" id="subStartTime" placeholder="开始时间(秒)" value="0" step="0.1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="subEndTime">结束时间：</label>
+                    <input type="number" id="subEndTime" placeholder="结束时间(秒)" value="5" step="0.1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="subPosition">字幕位置：</label>
+                    <select id="subPosition">
+                        <option value="top">顶部</option>
+                        <option value="center">居中</option>
+                        <option value="bottom" selected>底部</option>
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="addSubtitle()">添加字幕</button>
+                    <button onclick="debugVideoInfo()" class="debug-btn">调试信息</button>
+                </div>
+            </div>
+            
+            <!-- 移除文本预览框，直接显示处理后的视频 -->
+            <div id="subtitleResult" style="display: none; margin-top: 20px;">
+                <h3>添加字幕后的视频：</h3>
+                <video id="subtitledVideo" controls width="100%"></video>
+                <div class="result-actions">
+                    <button onclick="downloadVideo('subtitledVideo')" class="download-btn">下载视频</button>
+                    <button onclick="resetSubtitle()" class="reset-btn">重新添加</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 裁剪 -->
+        <section class="crop-section">
+            <h2>裁剪视频</h2>
+            <input type="number" id="cropStart" placeholder="开始时间(秒)" value="0">
+            <input type="number" id="cropEnd" placeholder="结束时间(秒)" value="10">
+            <button onclick="cropVideo()">裁剪</button>
+            <div id="cropResult" style="display: none; margin-top: 20px;">
+                <h3>裁剪后的视频：</h3>
+                <video id="croppedVideo" controls width="100%"></video>
+                <div class="result-actions">
+                    <button onclick="downloadVideo('croppedVideo')" class="download-btn">下载视频</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 拼接 -->
+        <section class="concat-section">
+            <h2>拼接视频</h2>
+            <p>（此功能需先上传多个视频）</p>
+            <button onclick="concatVideos()">拼接所有上传的视频</button>
+            <div id="concatResult" style="display: none; margin-top: 20px;">
+                <h3>拼接后的视频：</h3>
+                <video id="concatVideo" controls width="100%"></video>
+                <div class="result-actions">
+                    <button onclick="downloadVideo('concatVideo')" class="download-btn">下载视频</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
